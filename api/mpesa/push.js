@@ -131,10 +131,11 @@ module.exports = async (req, res) => {
         "Daraja rejected the request."
     });
 
+  
   } catch (error) {
+    console.error("Daraja error:", error?.code || error?.message);
     return res.status(500).json({
-      error: "Payment request failed. Check Vercel function logs."
+      error: "Payment request failed",
+      diagnostic: error?.code || error?.message || "Unknown error"
     });
-  }
-};
-      
+}    
