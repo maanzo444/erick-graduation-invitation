@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>Graduation Invitation | Erick Maanzo Komu</title>
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:#101010;color:#f7f0df;font-family:Georgia,serif}
+    main{max-width:680px;margin:28px auto;padding:22px}
+    .card{border:1px solid #b99a55;border-radius:20px;padding:30px 22px;text-align:center;background:linear-gradient(145deg,#191919,#090909);box-shadow:0 12px 45px #0008}
+    .eyebrow{letter-spacing:4px;color:#d8b96e;font:12px Arial,sans-serif}
+    h1{font-size:clamp(32px,8vw,54px);line-height:1.08;margin:18px 0;color:#e5c77d}
+    h2{font-weight:normal;font-size:22px;margin:12px 0}
+    p{line-height:1.6;color:#e9e1d0}
+    .date{font-size:25px;color:#e5c77d;margin:22px 0}
+    .rule{height:1px;background:#9c8049;margin:24px auto;max-width:220px}
+    label{display:block;text-align:left;margin:16px 0 7px;font:14px Arial,sans-serif;color:#e5c77d}
+    input{width:100%;padding:14px;border-radius:9px;border:1px solid #8d7545;background:#171717;color:white;font-size:16px}
+    button{width:100%;margin-top:18px;padding:15px;border:0;border-radius:9px;background:#d6b568;color:#17120a;font-weight:bold;font-size:16px}
+    button:disabled{opacity:.5} .small{font:12px Arial,sans-serif;color:#bdb5a5}
+    #status{min-height:24px;margin-top:14px;font:14px Arial,sans-serif}
+  </style>
+</head>
+<body>
+<main><section class="card">
+  <div class="eyebrow">YOU ARE WARMLY INVITED</div>
+  <h2>To celebrate the graduation of</h2>
+  <h1>ERICK MAANZO KOMU</h1>
+  <div class="rule"></div>
+  <p>A milestone made possible by faith, hard work and the support of family and friends. Please join in celebrating this special achievement.</p>
+  <div class="date">10 DECEMBER 2026</div>
+  <p><strong>Celebration contribution: KSh 100</strong></p>
+  <p>Buy Goods Till: <strong>6869567</strong><br>For assistance: 0115409503</p>
+  <div class="rule"></div>
+  <form id="payForm">
+    <label for="phone">M-Pesa phone number</label>
+    <input id="phone" name="phone" inputmode="tel" placeholder="e.g. 0712345678" required>
+    <button id="payButton" type="submit" disabled>Check payment setup…</button>
+  </form>
+  <div id="status" role="status"></div>
+  <p class="small">For sandbox testing only. Never enter your M-Pesa PIN on this website. Only enter it in the official Safaricom STK prompt.</p>
+</section></main>
+<script>
+const button=document.getElementById('payButton');
+const statusEl=document.getElementById('status');
+fetch('/api/mpesa/config').then(r=>r.json()).then(data=>{
+  if(data.ready){button.disabled=false;button.textContent='Send M-Pesa test prompt';}
+  else{button.textContent='Payment setup incomplete';statusEl.textContent='The payment service is not fully configured yet.';}
+}).catch(()=>{button.textContent='Payment service unavailable';statusEl.textContent='Could not reach the payment service.';});
+document.getElementById('payForm').addEventListener('submit',async e=>{
+  e.preventDefault();button.disabled=true;statusEl.textContent='Sending request…';
+  try{
+    const response=await fetch('/api/mpesa/push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:document.getElementById('phone').value})});
+    const result=await response.json();
+    statusEl.textContent=result.message||result.error||'Request sent. Check your phone for the sandbox prompt.';
+  }catch(err){statusEl.textContent='Could not send the request. Please try again.';}
+  finally{button.disabled=false;}
+});
+</script>
+</body></html>
